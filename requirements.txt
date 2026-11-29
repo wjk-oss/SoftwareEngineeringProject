@@ -1,0 +1,9 @@
+fastapi>=0.110
+uvicorn>=0.27
+pydantic>=2.5
+httpx>=0.26
+requests>=2.31
+pytest>=8.0
+numpy>=1.24
+# 可选：真实 RTSP 解码
+# opencv-python-headless>=4.9
