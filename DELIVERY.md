@@ -4,7 +4,7 @@
 
 - 仓库：`video_behavior/.git`
 - 当前分支：`feature/video-behavior`
-- 提交：`fec8fda feat: 视频接入、行为规则与身份绑定 Demo（含测试与文档）`
+- 最近提交：`accb3b2 docs: 添加交付说明`（功能实现为 `fec8fda`）
 - 基线分支：`main`（仅有 SPEC、手动配置与数据结构）
 
 ## 2. 运行与验证
