@@ -4,7 +4,7 @@
 
 - 仓库：`video_behavior/.git`
 - 当前分支：`feature/video-behavior`
-- 最近提交：`accb3b2 docs: 添加交付说明`（功能实现为 `fec8fda`）
+- 提交：以 `feature/video-behavior` 分支 HEAD 为准（功能实现提交后另有文档修订）
 - 基线分支：`main`（仅有 SPEC、手动配置与数据结构）
 
 ## 2. 运行与验证
