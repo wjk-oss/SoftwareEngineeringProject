@@ -200,33 +200,33 @@ def list_events(
     page: int = 1,
     page_size: int = 20,
 ) -> tuple[int, list[dict[str, Any]]]:
-    """分页查询行为事件；WHERE 片段都是固定字符串，值全部参数化。"""
-    conditions: list[str] = []
-    params: list[Any] = []
-    if person_id is not None:
-        conditions.append("person_id = ?")
-        params.append(person_id)
-    if behavior_type:
-        conditions.append("behavior_type = ?")
-        params.append(behavior_type)
-    if start:
-        conditions.append("start_time >= ?")
-        params.append(start)
-    if end:
-        conditions.append("start_time <= ?")
-        params.append(end)
-    where_sql = (" WHERE " + " AND ".join(conditions)) if conditions else ""
-
-    total = int(
-        conn.execute(
-            f"SELECT COUNT(*) FROM behavior_event{where_sql}", params
-        ).fetchone()[0]
-    )
+    """分页查询行为事件；使用固定 SQL + 可选参数，避免动态拼接。"""
+    filter_params: list[Any] = [
+        person_id, person_id,
+        behavior_type, behavior_type,
+        start, start,
+        end, end,
+    ]
+    sql_total = """
+        SELECT COUNT(*) FROM behavior_event
+        WHERE (? IS NULL OR person_id = ?)
+          AND (? IS NULL OR behavior_type = ?)
+          AND (? IS NULL OR start_time >= ?)
+          AND (? IS NULL OR start_time <= ?)
+    """
+    sql_rows = """
+        SELECT * FROM behavior_event
+        WHERE (? IS NULL OR person_id = ?)
+          AND (? IS NULL OR behavior_type = ?)
+          AND (? IS NULL OR start_time >= ?)
+          AND (? IS NULL OR start_time <= ?)
+        ORDER BY start_time DESC, id DESC
+        LIMIT ? OFFSET ?
+    """
+    total = int(conn.execute(sql_total, filter_params).fetchone()[0])
     offset = (page - 1) * page_size
     rows = conn.execute(
-        f"SELECT * FROM behavior_event{where_sql} "
-        "ORDER BY start_time DESC, id DESC LIMIT ? OFFSET ?",
-        [*params, page_size, offset],
+        sql_rows, [*filter_params, page_size, offset]
     ).fetchall()
     return total, [dict(row) for row in rows]
 
@@ -239,19 +239,15 @@ def list_person_events(
     end: str | None = None,
 ) -> list[dict[str, Any]]:
     """人员时间线：按事件开始时间正序返回。"""
-    conditions = ["person_id = ?"]
-    params: list[Any] = [person_id]
-    if start:
-        conditions.append("start_time >= ?")
-        params.append(start)
-    if end:
-        conditions.append("start_time <= ?")
-        params.append(end)
-    where_sql = " WHERE " + " AND ".join(conditions)
-    rows = conn.execute(
-        "SELECT * FROM behavior_event" + where_sql + " ORDER BY start_time ASC, id ASC",
-        params,
-    ).fetchall()
+    sql = """
+        SELECT * FROM behavior_event
+        WHERE person_id = ?
+          AND (? IS NULL OR start_time >= ?)
+          AND (? IS NULL OR start_time <= ?)
+        ORDER BY start_time ASC, id ASC
+    """
+    params: list[Any] = [person_id, start, start, end, end]
+    rows = conn.execute(sql, params).fetchall()
     return [dict(row) for row in rows]
 
 

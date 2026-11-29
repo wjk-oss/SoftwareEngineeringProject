@@ -1,7 +1,7 @@
 # 视频行为识别 Demo（F1 + F2）
 
 > 本项目是课程设计 Demo：SPEC、app/config.py、app/models.py 为人工提供；
-> 其余实现代码由 AI 编程助手辅助生成，归属说明见 docs/AI_USAGE.md。
+> 其余实现代码由 AI 编程助手辅助生成，归属说明见 docs/AI_USAGE.md；静态分析与修复记录见 docs/CODE_REVIEW.md。
 
 ## 1. 项目简介
 
@@ -69,6 +69,7 @@ video_behavior/
   docs/
     AI_USAGE.md
     IMPLEMENTATION.md
+    CODE_REVIEW.md
   requirements.txt
   pytest.ini
   .gitignore

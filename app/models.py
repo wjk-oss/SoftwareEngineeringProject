@@ -1,6 +1,6 @@
 # 手动编写（简单数据结构）：只定义跨模块共享的 dataclass，不写业务逻辑
 from __future__ import annotations
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime
 
 

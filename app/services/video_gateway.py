@@ -47,6 +47,9 @@ class VideoService:
         self.behavior = behavior
         # (camera_id, tracker 内部 track_id) -> (数据库 track.id, 最后出现时间)
         self._track_state: dict[tuple[int, int], tuple[int, datetime]] = {}
+        # 草稿态 Demo 用一把可重入锁串行化 process_frame，避免 /detect 与
+        # CameraWorker 同时改 tracker/_track_state；多 GPU 时可再按 camera 拆分。
+        self._lock = threading.RLock()
 
     def _tracker_for(self, camera_id: int) -> IoUTracker:
         """懒加载每个摄像头自己的跟踪器，避免跨摄像头的 track_id 串扰。"""
@@ -60,6 +63,17 @@ class VideoService:
         return tracker
 
     def process_frame(
+        self,
+        camera_id: int,
+        frame_bytes: bytes,
+        now: datetime | None = None,
+        threshold: float | None = None,
+    ) -> dict:
+        """线程安全入口：串行化跟踪、行为判定与入库。"""
+        with self._lock:
+            return self._process_frame(camera_id, frame_bytes, now, threshold)
+
+    def _process_frame(
         self,
         camera_id: int,
         frame_bytes: bytes,
@@ -196,7 +210,7 @@ class MockFrameSource:
         if self._released:
             return None
         self._counter += 1
-        return f"mock-frame-{self._counter}".encode("utf-8")
+        return f"mock-frame-{self._counter}".encode()
 
     def release(self) -> None:
         self._released = True
@@ -354,7 +368,7 @@ class CameraWorker:
         try:
             self.frame_source.release()
         except Exception:  # pragma: no cover
-            pass
+            logger.warning("摄像头 %s 释放帧源失败", self.camera_id, exc_info=True)
 
     def status(self) -> dict:
         return {

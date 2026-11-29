@@ -16,7 +16,7 @@ def _find_frame(min_boxes: int = 1, prefix: str = "api-test-frame") -> bytes:
     """MockDetector 对固定字节稳定输出，找一个至少检出 min_boxes 个框的输入。"""
     detector = MockDetector()
     for index in range(500):
-        candidate = f"{prefix}-{index}".encode("utf-8")
+        candidate = f"{prefix}-{index}".encode()
         if len(detector.detect(candidate)) >= min_boxes:
             return candidate
     raise AssertionError("找不到可检出目标的测试帧")
@@ -31,7 +31,7 @@ def _find_distinct_frame_pair() -> tuple[bytes, bytes]:
     detector = MockDetector()
     candidates = []
     for index in range(300):
-        candidate = f"api-active-frame-{index}".encode("utf-8")
+        candidate = f"api-active-frame-{index}".encode()
         detections = detector.detect(candidate)
         if detections:
             candidates.append((candidate, detections))
@@ -396,3 +396,20 @@ def test_api_argument_errors(client: TestClient) -> None:
     assert malformed_threshold.status_code == 422
     assert malformed_threshold.json()["code"] == 1001
     assert malformed_threshold.json()["data"] is None
+
+
+def test_detect_rejects_oversized_frame(client: TestClient, monkeypatch) -> None:
+    """超过 MAX_FRAME_BYTES 的请求应返回 413，而不是读进内存再处理。"""
+    from app.api import cameras as cameras_api
+
+    monkeypatch.setattr(cameras_api, "MAX_FRAME_BYTES", 4)
+    camera_id = _create_camera(client, "上传限制", "mock://too-large")
+
+    response = client.post(
+        f"/api/video/cameras/{camera_id}/detect",
+        files={"image": ("big.jpg", b"12345", "image/jpeg")},
+    )
+    assert response.status_code == 413
+    body = response.json()
+    assert body["code"] == 1001
+    assert body["data"] is None

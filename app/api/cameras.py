@@ -14,6 +14,9 @@ from app.utils import to_iso, utc_now
 
 router = APIRouter(prefix="/api/video", tags=["cameras"])
 
+# 单帧上传上限：演示场景 10 MB 足够，避免无界读取造成内存压力。
+MAX_FRAME_BYTES = 10 * 1024 * 1024
+
 # 数据库里 camera.status 用整数表示，API 层转成可读字符串
 STATUS_OFFLINE = 0
 STATUS_CONNECTING = 1
@@ -183,6 +186,8 @@ async def detect_frame(
     frame_bytes = await image.read()
     if not frame_bytes:
         raise ApiError("上传图片为空", status_code=400)
+    if len(frame_bytes) > MAX_FRAME_BYTES:
+        raise ApiError("上传图片超过 10 MB 限制", status_code=413)
 
     result = await run_in_threadpool(
         request.app.state.service.process_frame,

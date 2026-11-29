@@ -21,7 +21,7 @@ from app.utils import to_iso, utc_now
 def _pick_demo_frame(detector) -> bytes:
     """挑选一个能稳定检出至少 3 个行人的模拟帧字节串（便于演示聚集）。"""
     for index in range(200):
-        candidate = f"demo-frame-{index}".encode("utf-8")
+        candidate = f"demo-frame-{index}".encode()
         if len(detector.detect(candidate)) >= 3:
             return candidate
     return b"demo-frame-0"

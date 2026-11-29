@@ -17,11 +17,11 @@ _TMP_ROOT.mkdir(parents=True, exist_ok=True)
 # 必须在 import app.main 之前设置，避免模块级 app = create_app() 创建 data/app.db
 os.environ["APP_DB_PATH"] = str(_TMP_ROOT / "import.db")
 
-import pytest
-from fastapi.testclient import TestClient
+import pytest  # noqa: E402 - 必须先设置 APP_DB_PATH 再导入 app
+from fastapi.testclient import TestClient  # noqa: E402
 
-from app.config import Settings
-from app.main import create_app
+from app.config import Settings  # noqa: E402
+from app.main import create_app  # noqa: E402
 
 
 @pytest.fixture()
