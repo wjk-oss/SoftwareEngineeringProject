@@ -1,6 +1,6 @@
 # 手动编写（简单配置）：集中读取环境变量，避免各模块散落 os.getenv
 from __future__ import annotations
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 import os
 

@@ -1,0 +1,8 @@
+target-version = "py310"
+line-length = 100
+
+[lint]
+select = ["E", "F", "W", "B", "S", "C4", "UP", "SIM", "RUF"]
+# B008: FastAPI 的 Depends/File 必须写在参数默认值里，属于框架惯用法
+# S101: pytest 测试代码使用 assert 是正常写法
+ignore = ["E501", "B008", "S101", "RUF001", "RUF002", "RUF003"]
