@@ -41,7 +41,7 @@ jobs:
           pip install "ruff==0.17.6"
 
       - name: Lint (Ruff)
-        run: ruff check app tests
+        run: ruff check app tests sam3-trae
 
       - name: Run tests
         run: python -m pytest -q
