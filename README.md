@@ -216,3 +216,13 @@ curl -X POST http://127.0.0.1:8000/api/video/cameras/1/stop
 9. **行为去重状态在内存**：`BehaviorEngine` 的 loiter/intrusion/gather 去重状态随进程重启清空，重启后同一 track 可能重新产生事件。
 
 更细的取舍见 docs/IMPLEMENTATION.md。
+
+## 9. 批量分割模块（sam3-trae）
+
+`sam3-trae/` 是叠加在 SAM3 单图可视化脚本之上的批量分割能力：输入图片目录或 zip 包，
+逐图分割并输出掩膜、叠加图，任务状态写入 SQLite，支持进度、取消、重试与断点续跑。
+用法与环境要求见 [sam3-trae/批量分割使用说明-trae.md](sam3-trae/批量分割使用说明-trae.md)。
+
+- 运行批量测试需要 `torch` 与 SAM3 权重，因此 **CI 只对该目录执行 Ruff 静态检查**，不执行其 64 个单元测试。
+- 该目录文件名带 `-trae` 后缀，不是合法包名，统一由 `batch_cli-trae.py` 用 `importlib` 加载，请通过该入口运行。
+- `pytest.ini` 的 `testpaths = tests` 保证 `pytest` 不会误收集 `pytest-trae.py`。
